@@ -1,0 +1,221 @@
+{
+  "schema": "generate2dmap.scene_snapshot.v1",
+  "runtime": {
+    "name": "map-runtime",
+    "version": "1.1.2"
+  },
+  "world": {
+    "width": 1280,
+    "height": 720,
+    "actorRadius": 16,
+    "ySquash": 0.78,
+    "cell": 8,
+    "tickHz": 60,
+    "solids": 0,
+    "portals": 0,
+    "oneWay": false
+  },
+  "actor": {
+    "x": 640,
+    "y": 379,
+    "valid": true,
+    "facing": [
+      0,
+      1
+    ],
+    "latched": [],
+    "travelled": 0,
+    "pathLength": 0
+  },
+  "ready": true,
+  "error": null,
+  "tick": 7,
+  "title": "惊雷云巅",
+  "source": {
+    "file": "arena.json",
+    "sha256": "594323212bdcbaadaf3adc60e705aa10318095101c35993f01537cd5616bbab1",
+    "schema": "generate2dmap.map_bundle.v2"
+  },
+  "start": "mortal",
+  "speed": 262,
+  "zoom": 1,
+  "debug": false,
+  "assets": {
+    "total": 1,
+    "loaded": 1,
+    "failed": []
+  },
+  "drawOrder": [],
+  "exitsFired": [],
+  "interactionsReached": [
+    "check-mortal"
+  ],
+  "events": [
+    {
+      "tick": 0,
+      "type": "arrive",
+      "id": "mortal"
+    },
+    {
+      "tick": 1,
+      "type": "reach",
+      "id": "check-mortal"
+    },
+    {
+      "tick": 7,
+      "type": "routes",
+      "ok": true,
+      "failing": 0
+    }
+  ],
+  "routes": {
+    "ok": true,
+    "speed": 262,
+    "budget": 4.367,
+    "tickHz": 60,
+    "cell": 8,
+    "spawns": [
+      {
+        "id": "mortal",
+        "valid": true,
+        "reachableCells": 4821
+      },
+      {
+        "id": "ne",
+        "valid": true,
+        "reachableCells": 4821
+      },
+      {
+        "id": "nw",
+        "valid": true,
+        "reachableCells": 4821
+      },
+      {
+        "id": "se",
+        "valid": true,
+        "reachableCells": 4821
+      },
+      {
+        "id": "sw",
+        "valid": true,
+        "reachableCells": 4821
+      },
+      {
+        "id": "boss",
+        "valid": true,
+        "reachableCells": 4821
+      }
+    ],
+    "results": [
+      {
+        "target": "check-mortal",
+        "kind": "interaction",
+        "from": "mortal",
+        "ok": true,
+        "reachable": true,
+        "reason": null,
+        "ticks": 2,
+        "distance": 8.062,
+        "maxStep": 4.367,
+        "zeroMotionTicks": 0,
+        "blocked": false,
+        "firedEnRoute": [],
+        "end": [
+          636,
+          372
+        ]
+      },
+      {
+        "target": "check-ne",
+        "kind": "interaction",
+        "from": "mortal",
+        "ok": true,
+        "reachable": true,
+        "reason": null,
+        "ticks": 88,
+        "distance": 380.548,
+        "maxStep": 4.367,
+        "zeroMotionTicks": 0,
+        "blocked": false,
+        "firedEnRoute": [],
+        "end": [
+          1004,
+          268
+        ]
+      },
+      {
+        "target": "check-nw",
+        "kind": "interaction",
+        "from": "mortal",
+        "ok": true,
+        "reachable": true,
+        "reason": null,
+        "ticks": 81,
+        "distance": 350.064,
+        "maxStep": 4.367,
+        "zeroMotionTicks": 0,
+        "blocked": false,
+        "firedEnRoute": [],
+        "end": [
+          308,
+          268
+        ]
+      },
+      {
+        "target": "check-se",
+        "kind": "interaction",
+        "from": "mortal",
+        "ok": true,
+        "reachable": true,
+        "reason": null,
+        "ticks": 67,
+        "distance": 292.549,
+        "maxStep": 4.367,
+        "zeroMotionTicks": 0,
+        "blocked": false,
+        "firedEnRoute": [],
+        "end": [
+          916,
+          476
+        ]
+      },
+      {
+        "target": "check-sw",
+        "kind": "interaction",
+        "from": "mortal",
+        "ok": true,
+        "reachable": true,
+        "reason": null,
+        "ticks": 69,
+        "distance": 300.108,
+        "maxStep": 4.367,
+        "zeroMotionTicks": 0,
+        "blocked": false,
+        "firedEnRoute": [],
+        "end": [
+          356,
+          476
+        ]
+      },
+      {
+        "target": "check-boss",
+        "kind": "interaction",
+        "from": "mortal",
+        "ok": true,
+        "reachable": true,
+        "reason": null,
+        "ticks": 63,
+        "distance": 270.823,
+        "maxStep": 4.367,
+        "zeroMotionTicks": 0,
+        "blocked": false,
+        "firedEnRoute": [],
+        "end": [
+          908,
+          340
+        ]
+      }
+    ],
+    "portals": []
+  }
+}

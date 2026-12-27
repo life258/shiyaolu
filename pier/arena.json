@@ -1,0 +1,133 @@
+{
+  "schema": "generate2dmap.map_bundle.v2",
+  "id": "pier",
+  "name": "照月水榭",
+  "world": {
+    "width": 1280,
+    "height": 720,
+    "unit": "px"
+  },
+  "layers": [
+    {
+      "name": "照月水榭",
+      "kind": "image",
+      "image": "background.png"
+    },
+    {
+      "name": "战斗",
+      "kind": "objects"
+    }
+  ],
+  "collision": {
+    "actorRadius": 16,
+    "ySquash": 0.78,
+    "walkRegions": [
+      {
+        "polygon": [
+          [
+            493,
+            112
+          ],
+          [
+            785,
+            112
+          ],
+          [
+            1080,
+            208
+          ],
+          [
+            1180,
+            382
+          ],
+          [
+            958,
+            581
+          ],
+          [
+            317,
+            581
+          ],
+          [
+            102,
+            384
+          ],
+          [
+            204,
+            207
+          ]
+        ]
+      }
+    ]
+  },
+  "spawns": [
+    {
+      "id": "mortal",
+      "x": 640,
+      "y": 379
+    },
+    {
+      "id": "ne",
+      "x": 958,
+      "y": 223
+    },
+    {
+      "id": "nw",
+      "x": 337,
+      "y": 223
+    },
+    {
+      "id": "se",
+      "x": 900,
+      "y": 518
+    },
+    {
+      "id": "sw",
+      "x": 379,
+      "y": 518
+    },
+    {
+      "id": "boss",
+      "x": 910,
+      "y": 335
+    }
+  ],
+  "interactions": [
+    {
+      "id": "check-mortal",
+      "x": 640,
+      "y": 379,
+      "reach": 10
+    },
+    {
+      "id": "check-ne",
+      "x": 958,
+      "y": 223,
+      "reach": 10
+    },
+    {
+      "id": "check-nw",
+      "x": 337,
+      "y": 223,
+      "reach": 10
+    },
+    {
+      "id": "check-se",
+      "x": 900,
+      "y": 518,
+      "reach": 10
+    },
+    {
+      "id": "check-sw",
+      "x": 379,
+      "y": 518,
+      "reach": 10
+    },
+    {
+      "id": "check-boss",
+      "x": 910,
+      "y": 335,
+      "reach": 10
+    }
+  ]
+}

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04151c">
-<title>噬妖录 · 青崖试炼</title>
+<title>噬妖录 · 山海三章</title>
 <style>
 /*CSS*/
 </style>
 </head>
 <body>
 <main id="stage" aria-label="噬妖录">
-<canvas width="1280" height="720" id="world" aria-label="青崖台战场"></canvas>
+<canvas width="1280" height="720" id="world" aria-label="山海战场"></canvas>
 <div id="load">入山中</div>
 <section id="start" hidden>
  <h1 class="sr">噬妖录</h1>

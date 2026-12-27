@@ -46,6 +46,9 @@ function snd(key){
   case "hit":tone(225,59,.081,.14,"triangle");noiseHit(1080,70,.106,.18);break;
   case "crit":tone(393,99,.16,.125,"triangle");noiseHit(4720,122,.16,.25);break;
   case "kill":tone(345,47,.23,.1);break;
+  case "bow":noiseHit(4600,480,.14,.22);tone(740,240,.12,.06,"triangle");break;
+  case "paper":noiseHit(5730,1670,.13,.12);tone(880,1290,.145,.04);break;
+  case "punch":noiseHit(1380,145,.096,.18);tone(153,44,.13,.13,"triangle");break;
   case "slash":noiseHit(4430,211,.18,.19);break;
   case "heavy":noiseHit(2744,94,.23,.29);tone(152,39,.18,.094);break;
   case "guard":tone(1080,1344,.12,.06);break;
@@ -72,7 +75,9 @@ function format(t){return String(Math.floor(t/60)).padStart(2,'0')+":"+String(Ma
 const portrait=(t)=>'<img alt="'+beasts[t].name+'" src="'+DATA['m'+t]+'">';
 const btn=(id,text,cls='soft',more='')=>'<button data-act="'+id+'" class="'+cls+'" '+more+'>'+text+'</button>';
 const closeBtn=()=>btn("back","返回","back");
-const num=["一","二","三","四","五","六"];
+const roster=stages.flatMap(s=>s.pool);
+const faceArt=id=>DATA[id?"idle"+id:"p0"];
+let chosen=0;
 const keys=new Set(),pointers=new Map();
 let hold=false,aim=null,joystick=null,edge={},lastStamp='',lastNote='';
 function reset(){
@@ -82,20 +87,45 @@ function reset(){
 function show(id,html='',cls=''){
  reset();view=id;
  const popup=id!=='play'&&id!=='home';
- $('load').hidden=true;$('hud').hidden=!g;$('tools').hidden=popup;$('start').hidden=!!g;
+ $('load').hidden=true;$('hud').hidden=!g;$('tools').hidden=popup;$('start').hidden=!!g||popup;
  $('pause').hidden=!g;$('screen').hidden=!popup;
  $('screen').innerHTML=popup?'<section role="dialog" aria-modal="true" class="panel '+cls+'">'+html+'</section>':'';
  for(const el of [$('hud'),$('start')])el.inert=popup;
  $('wide').hidden=!document.fullscreenEnabled||!!g;
- if(id==='play'&&g){lastStamp=lastNote='';updateHUD(false)}
+ if(id==='play'&&g){
+  lastStamp=lastNote='';updateHUD(false);
+  if(!g.elapsed&&!reduced.matches)cv.animate([{opacity:.15},{opacity:1}],{duration:280,easing:'ease-out'})
+ }
  if(!g)$("record").textContent=best?("最高斩妖 "+best+"   ·   渡劫 "+full+" 次"):"";
  soundState()
 }
 function home(){
  g=null;music.currentTime=0;show("home")
 }
+function selectSchool(id){
+ chosen=id;
+ for(const el of document.querySelectorAll(".school")){
+  const here=Number(el.dataset.index)===id;
+  el.setAttribute("aria-pressed",here);
+ }
+ $("enter").textContent="以"+schools[id].name+"入山"
+}
+function paths(){
+ const lines=s=>s.replace("，","<br>").replace("。","");
+ g=null;music.currentTime=0;
+ const cards=schools.map((r,i)=>btn("school",
+  '<span class="pathNum">'+(i+1)+'</span><img src="'+faceArt(i)+'" alt=""><strong>'+r.name+'</strong><small>'+r.style+'</small><span class="pathHP">气血 '+r.hp+'</span><span class="pathAttack">'+lines(r.normal)+'</span><b>'+r.ult+'</b><span class="pathUlt">'+lines(r.detail)+'</span>',
+  "school",'data-index="'+i+'" style="--accent:'+r.color+'"')).join("");
+ show("paths",'<h2>择道入山</h2><div class="paths">'+cards+'</div><div class="row">'+btn("back","返回")+btn("begin","入山","action",'id="enter"')+'</div>',"select");
+ selectSchool(chosen)
+}
 function start(practice=false){
- g=new Game(MAP,Math.floor(Math.random()*4294967296));
+ const id=practice?0:chosen;
+ g=new Game(ARENAS,Math.floor(Math.random()*4294967296),id);
+ $("face").src=faceArt(id);
+ $("swing").querySelector("em").textContent=schools[id].attack;
+ $("ult").querySelector("em").textContent=schools[id].short;
+ $("meter").style.background=schools[id].color;
  if(practice){
   g.practice=true;g.queue=[];g.stance=0;g.training=.4;g.p.inv=0;
  }
@@ -104,19 +134,23 @@ function start(practice=false){
  music.currentTime=0;show('play')
 }
 function guide(){
+ const role=g?schools[g.p.school]:null;
  const tips=[
-  ["走位","WASD / 方向键","左侧触屏拖动也可移动。接近妖兽时自动挥剑，避开地上的红色预警。"],
-  ["出剑","按住 J / 左键","J 自动锁敌，左键朝指针连斩。第三剑放出穿透剑气，远处也能命中。"],
-  ["振刀","F / 右键","攻击命中前 0.22 秒内振刀，免伤、反斩并弹回妖弹。提前按只能短暂减伤。"],
+  ["走位","WASD / 方向键","左侧触屏拖动也可移动。进入射程会自动攻击，脚下的红色区域是敌方预警。"],
+  [role?role.attack:"普攻","按住 J / 左键","J 锁定最近的妖兽，左键手动瞄准。"+(role?role.normal:"不同职业有不同的射程和招式。")],
+  ["振刀","F / 右键","金弧亮起时振刀，可免伤反斩、弹回妖弹。窗口为命中前 0.22 秒，过早只能减伤。"],
   ["闪避","空格 / Shift","向移动方向突进，短暂无敌并伤及沿途妖兽。没有移动时朝面向闪避。"],
-  ["炼魂","C 魂匣 / Q 换位","斩杀即得妖魂。主魂自动施法，副魂附加效果。前两只不同妖兽自动入槽。"],
-  ["万剑归宗","E 施展","攻击和振刀积蓄剑意，满蓄时唤出剑雨，清除妖弹。按 Esc 可暂停。"]
+  ["炼魂","C 魂匣 / Q 换位","前两种妖魂自动入槽。魂匣下沿蓄满后主魂择机施法，副魂追加效果。"],
+  [role?role.ult:"职业绝技","E 施展","命中和振刀积蓄真气，满后按 E。"+(role?role.detail:"每个职业有独门绝技，Esc 暂停。")]
  ];
- show('help',closeBtn()+'<h2>修行指引</h2><p class="desc">凡人持剑入山，历五重试炼，再迎应龙天劫。</p><div class="tips">'+tips.map(([a,b,c])=>'<div class="tip"><span>'+a+'</span><b>'+b+'</b><p>'+c+'</p></div>').join('')+'</div><div class="row">'+(g?btn("resume","返回战斗","action"):btn("training","练习振刀")+btn("start","踏入山海","action"))+'</div>')
+ show('help',closeBtn()+'<h2>修行指引</h2><p class="desc">穿竹林，过水榭，登云巅，最后在青崖台迎战应龙。</p><div class="tips">'+tips.map(([a,b,c])=>'<div class="tip"><span>'+a+'</span><b>'+b+'</b><p>'+c+'</p></div>').join('')+'</div><div class="row">'+(g?btn("resume","返回战斗","action"):btn("training","练习振刀")+btn("start","踏入山海","action"))+'</div>')
 }
 function book(idx=0){
- const e=beasts[idx];
- show("book",closeBtn()+'<div class="eyebrow">山 海 异 闻</div><h2>异兽图鉴</h2><div class="bookGrid"><div class="list">'+beasts.map((b,i)=>btn("entry",portrait(i)+b.name,i===idx?"on":"","data-index="+i)).join("")+'</div><div class="entry"><div>'+portrait(idx)+'</div><div><h3 style="color:'+e.color+'">'+e.name+'</h3><p>'+e.info+'</p>'+(idx===6?'<p><b>应龙天劫</b><br>化神之后，战胜应龙即渡劫成功。</p>':'<p><b>主魂 · '+e.skill+'</b><br>'+e.main+'</p><p><b>副魂 · '+e.add+'</b><br>'+e.sub+'</p>')+'</div></div></div><p class="desc small">取材自《山海经》，妖术与战斗习性为游戏演绎。</p>',"book")
+ const e=beasts[idx],stage=stages.find(s=>s.pool.includes(idx));
+ const info=e.skill?'<p><b>主魂 · '+e.skill+'</b><br>'+e.main+'</p><p><b>副魂 · '+e.add+'</b><br>'+e.sub+'</p>':'';
+ const list=roster.map(i=>btn("entry",portrait(i)+beasts[i].name,i===idx?"on":"","data-index="+i)).join("");
+ const where=stage.pool.length===1?(idx===6?"终劫 · 青崖台":stages[stages.indexOf(stage)-1].name+" · 首领"):stage.name;
+ show("book",closeBtn()+'<div class="eyebrow">山 海 异 闻</div><h2>异兽图鉴</h2><div class="bookGrid"><div class="list">'+list+'</div><div class="entry"><div>'+portrait(idx)+'</div><div><div class="eyebrow">'+where+'</div><h3 style="color:'+e.color+'">'+e.name+'</h3><p>'+e.info+'</p>'+info+'</div></div></div><p class="desc small">取材自《山海经》，妖术与战斗习性为游戏演绎。</p>',"book")
 }
 function techniquePanel(hasButton=false){
  const p=g.p,m=beasts[p.main],s=beasts[p.sub];
@@ -126,10 +160,11 @@ function soul(){
  const p=g.p;
  if(view!=='soul'){prior=view;selected="main"}
  const slot=(id,n)=>btn("slot",n+'　'+(p[id]===-1?'空位':beasts[p[id]].name),'tab '+(selected===id?'on':''),'data-slot='+id);
- const list=beasts.slice(0,6).map((b,i)=>{
+ const list=roster.filter(i=>souls.includes(i)).map(i=>{
+  const b=beasts[i];
   const known=p.known.includes(i),here=p[selected]===i;
   const name=(p.main===i?" · 主":p.sub===i?" · 副":"");
-  return btn("equip",portrait(i)+'<div><strong style="color:'+b.color+'">'+b.name+name+'</strong><p>'+(known?b[selected]:'尚未斩杀')+'</p></div>',"soulcard "+(here?"on":""),"data-index="+i+(known?"":" disabled"))
+  return btn("equip",portrait(i)+'<strong style="color:'+b.color+'">'+b.name+name+'</strong><p>'+(known?b[selected]:'尚未斩杀')+'</p>',"soulcard "+(here?"on":""),"data-index="+i+(known?"":" disabled"))
  });
  show("soul",'<h2>妖魂匣</h2><p class="desc">先选主副魂位，再点已炼化的异兽。选中另一槽的妖魂会交换两者。</p><div class="row">'+slot('main','主魂')+btn('swap','主副互换','soft',p.sub<0?'disabled':'')+slot('sub','副魂')+'</div><div class="collection">'+list.join('')+'</div>'+techniquePanel()+'<div class="row">'+btn('back',prior==="choose"?"返回悟道":prior==="pause"?"返回暂停":"继续战斗","action")+'</div>',"souls")
 }
@@ -139,18 +174,18 @@ function summary(){
 function chips(){return '<div class="chips">'+g.p.build.map(i=>'<span>'+perks[i][1]+'</span>').join('')+'</div>'}
 function pause(){
  if(g.practice){home();return}
- show('pause','<div class="eyebrow">第'+num[g.stage]+'重 · '+waves[g.stage]+'</div><h2>暂歇</h2>'+summary()+techniquePanel(true)+chips()+'<div class="row">'+btn('help','修行指引')+btn('leave','结束本局')+btn("resume","继续战斗","action")+'</div>',"small")
+ show('pause','<div class="eyebrow">'+stages[g.stage].name+'</div><h2>暂歇</h2>'+summary()+techniquePanel(true)+chips()+'<div class="row">'+btn('help','修行指引')+btn('leave','结束本局')+btn("resume","继续战斗","action")+'</div>',"small")
 }
 function reward(){
  const p=g.p;
- show('choose','<div class="eyebrow">第'+num[g.stage]+'重告破　·　'+realms[g.stage]+'入'+realms[g.stage+1]+'</div><h2>破境悟道</h2><p class="desc">择一门心法带入下一重　·　回复 '+Math.min(p.max-p.hp,g.stage===4?32:17)+' 点气血</p><div class="cards">'+g.options.map((index,n)=>{
+ show('choose','<div class="eyebrow">'+stages[g.stage].name+'　｜　'+realms[g.stage]+'入'+realms[g.stage+1]+'</div><h2>破境悟道</h2><p class="desc">择一门心法带入下一战'+(p.hp<p.max?'　·　回复 '+Math.min(p.max-p.hp,recovery(g.stage+1))+' 点气血':'')+'</p><div class="cards">'+g.options.map((index,n)=>{
   const [seal,title,explain]=perks[index];
   return btn("pick",'<span class="seal">'+seal+'</span><h3>'+title+'</h3><p>'+explain+'</p><small>〔 '+(n+1)+' 〕 习得</small>',"card","data-index="+index)
- }).join('')+'</div>'+techniquePanel(true)+'<p class="desc small">下一重　'+waves[g.stage+1]+'　·　选定心法后继续</p>')
+ }).join('')+'</div>'+techniquePanel(true)+'<p class="desc small">下一战　'+stages[g.stage+1].name+'</p>')
 }
 function finish(){
  const won=g.mode==="win";save();
- show(g.mode,'<div class="eyebrow">'+(won?"六重尽破　·　青崖留名":"止步第"+num[g.stage]+"重　·　"+waves[g.stage])+'</div><h2>'+(won?'渡劫成仙':'身陨道消')+'</h2>'+summary()+'<p class="desc">'+realms[g.stage]+'　/　'+g.technique()+'</p>'+chips()+'<p class="desc small">'+(won?'凡铁引天雷，一剑破龙门。':'金色「振」字出现时，按振刀格挡并反击。')+'</p><div class="row">'+btn("home","返回山门")+btn("start","再入山海","action")+'</div>',"small")
+ show(g.mode,'<div class="eyebrow">'+(won?"三章尽破　·　青崖留名":"止步"+stages[g.stage].name)+'</div><h2>'+(won?'渡劫成仙':'身陨道消')+'</h2>'+summary()+'<p class="desc">'+schools[g.p.school].name+'　/　'+realms[g.stage]+'　/　'+g.technique()+'</p>'+chips()+'<p class="desc small">'+(won?schools[g.p.school].ending:'金弧亮起时振刀，能反击并弹回妖弹。')+'</p><div class="row">'+btn("home","返回山门")+btn("start","再入山海","action")+'</div>',"small")
 }
 function back(){
  if(view==="soul"){if(prior==="choose")reward();else if(prior==="pause")pause();else show("play")}
@@ -162,11 +197,13 @@ function back(){
 function command(act,b){
  unlock();snd('ui');
  switch(act){
-  case "start":start();break;case "training":start(true);break;
+  case "start":paths();break;
+  case "school":selectSchool(Number(b.dataset.index));break;
+  case "begin":start();break;case "training":start(true);break;
   case "help":guide();break;case "home":home();break;case "back":back();break;
   case "book":book();break;case 'entry':book(Number(b.dataset.index));break;
   case "pause":pause();break;case "resume":show('play');break;
-  case "leave":show("confirm",'<h2>离开青崖台？</h2><p class="desc">本局的妖魂和心法将会散去。</p><div class="row">'+btn("home","离开")+btn("back","留下","action")+'</div>',"small");break;
+  case "leave":show("confirm",'<h2>结束本局？</h2><p class="desc">本局的妖魂和心法将会散去。</p><div class="row">'+btn("home","离开")+btn("back","留下","action")+'</div>',"small");break;
   case "soul":soul();break;case "slot":selected=b.dataset.slot;soul();break;
   case "swap":g.swap();if(view==='soul')soul();break;
   case "equip":if(g.equip(Number(b.dataset.index),selected)){if(selected==="main")selected="sub";snd("learn")}soul();break;
@@ -177,18 +214,22 @@ function command(act,b){
 }
 
 function updateHUD(ready){
- const p=g.p,s=g.stage;
- const hp=Math.ceil(p.hp)+' / '+p.max+(p.shield?"  +"+p.shield:"");
+ const p=g.p,s=g.stage,role=schools[p.school];
+ const hp=Math.ceil(p.hp)+'/'+p.max+(p.shield?" +"+p.shield:"");
  const setText=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};
- setText("realm",g.practice?"试剑":realms[s]);
+ setText("realm",g.practice?"试剑":role.name+" · "+realms[s]);
  setText("hpText",hp);
  $('hp').style.transform='scaleX('+p.hp/p.max+')';
  $('meter').style.transform='scaleX('+p.charge/100+')';
- setText("stageTitle",g.practice?"振刀练习":"第"+num[s]+"重 · "+waves[s]);
+ setText("stageTitle",g.practice?"振刀练习":stages[s].name);
  const boss=g.foes.find(e=>e.boss);
+ const under=(x,y,h)=>x>402&&x<878&&y<h+96;
+ const cover=under(p.x,p.y,86)||g.foes.some(e=>under(e.x,e.y,e.size+27));
+ $('chapter').classList.toggle('faded',cover);
+ $('notices').classList.toggle('low',cover||under(p.x,p.y,150));
  $('bossBar').hidden=g.practice||!boss;
  if(boss)$('bossBar').firstElementChild.style.transform='scaleX('+boss.hp/boss.max+')';
- setText("count",g.practice?'成功 '+p.parries+' 次　·　反弹 '+g.reflected+' 次':boss?(boss.rage?'狂怒 · ':'')+'应龙  '+Math.ceil(boss.hp)+' / '+boss.max:'斩妖  '+g.stageKills+' / '+g.count);
+ setText("count",g.practice?'成功 '+p.parries+' 次　·　反弹 '+g.reflected+' 次':boss?(boss.rage?(boss.t===6?'金翼真身':'二阶段'):boss.t===6?'应龙':'一阶段')+'　'+Math.ceil(boss.hp)+' / '+boss.max:'斩妖  '+g.stageKills+' / '+g.count);
  setText("kills",g.practice?'':"振刀 "+p.parries+"　斩妖 "+g.kills);
  setText("clock",format(g.time));
  $("combo").hidden=g.streak<5||g.practice;
@@ -197,28 +238,29 @@ function updateHUD(ready){
  if(notice!==lastNote||!notice&&$("notices").childElementCount){
   $("notices").innerHTML=g.notes.slice(-2).map(x=>'<span>'+x.msg+'</span>').join('');lastNote=notice
  }
- const name=g.technique();
- if(lastStamp!==name){
-  lastStamp=name;
-  $("soulbar").innerHTML=[p.main,p.sub].map((t,n)=>t<0?'<div class="empty">'+(n?"副":"主")+'</div>':portrait(t)).join('')+'<span>'+name+'<small>魂匣  C　'+p.known.length+' / 6</small></span>';
+ const name=g.technique(),stamp=name+p.known.length+touch.matches;
+ if(lastStamp!==stamp){
+  lastStamp=stamp;
+  $("soulbar").innerHTML=[p.main,p.sub].map((t,n)=>t<0?'<div class="empty">'+(n?"副":"主")+'</div>':portrait(t)).join('')+'<span>'+name+'<small>魂匣'+(touch.matches?'　':'  C　')+p.known.length+' / '+souls.length+'</small></span>'+(p.main<0?'':'<i id="soulTimer" style="background:'+beasts[p.main].color+'"></i>');
   $("swap").disabled=p.sub<0
- }else{
-  const sm=$("soulbar").querySelector('small');
-  if(sm&&sm.textContent!=='魂匣  C　'+p.known.length+' / 6')sm.textContent='魂匣  C　'+p.known.length+' / 6'
  }
+ if(p.main>=0)$("soulTimer").style.transform='scaleX('+(1-p.cd/p.cdFull)+')';
  const specs=[['dash',p.dashCd,1.42*(p.buff.rush?.75:1),"空格"],['parry',p.parryCd,1.12,"F / 右键"],['ult',100-p.charge,100,"E 施展"]];
  for(const [id,left,max,key] of specs){
   const btn=$(id),full=id==="ult";
   btn.querySelector("i").style.transform="scaleY("+left/max+")";
-  btn.querySelector("small").textContent=left>.005?(full?Math.floor(p.charge)+"%":left.toFixed(1)+"s"):key;
+  const hint=left>.005?(full?Math.floor(p.charge)+"%":left.toFixed(1)+"s"):touch.matches?"":key;
+  const sub=btn.querySelector("small");if(sub.textContent!==hint)sub.textContent=hint;
   btn.classList.toggle('lit',full?left===0:id==='parry'&&ready&&left<=0)
  }
  let tip="";
- if(g.practice)tip="金色「振」字出现时按 F / 右键 / 振刀";
- else if(s===0&&g.elapsed<6)tip=touch.matches?"左侧拖动走位　·　按住出剑":"WASD 移动　·　按住 J 自动瞄准连斩";
- else if(s===0&&g.elapsed<12)tip="预警转金　·　振刀反击";
- else if(s===1&&g.elapsed<5)tip="点魂匣重配妖魂　·　Q 主副互换";
- else if(p.charge===100)tip="剑意已满　·　万剑归宗";
+ if(g.practice)tip=touch.matches?"金弧亮起时点振刀":"金弧亮起时按 F 或右键";
+ else if(s===0&&g.elapsed<6)tip=touch.matches?"左侧拖动走位　·　按住"+role.attack:"WASD 移动　·　按住 J 自动瞄准";
+ else if(s===0&&g.elapsed<12)tip="金弧亮起　·　振刀反击";
+ else if(s===1&&g.elapsed<5)tip=touch.matches?"点魂匣重配妖魂":"点魂匣重配妖魂　·　Q 主副互换";
+ else if(s===2&&g.elapsed<5)tip="金线护体　·　先斩旋龟";
+ else if(s===4&&g.elapsed<5)tip="天狗扑击后　·　远离落点";
+ else if(p.charge===100)tip="真气已满　·　"+role.ult;
  setText("hint",tip)
 }
 function point(e){
@@ -231,9 +273,7 @@ function analog(e){
  joystick.u=dx/d;joystick.v=dy/d;
  $('stick').firstElementChild.style.transform='translate('+joystick.u*72+'%,'+joystick.v*72+'%)'
 }
-function skill(s){
- if(s!=="swing")edge[s]=true;else edge.swing=true
-}
+function skill(s){edge[s]=true}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('fullscreenchange',()=>{$("wide").innerText=document.fullscreenElement?"缩屏":"全屏"});
 document.addEventListener('click',e=>{
@@ -273,7 +313,11 @@ document.addEventListener("keydown",e=>{
  const k=e.code;
  if(view==='load')return;
  if(k==='Escape'&&!e.repeat){e.preventDefault();back();return}
- if(view==='home'&&k==='Enter'&&document.activeElement.tagName!=='BUTTON'&&!e.repeat){command('start');return}
+ if(view==='home'&&k==='Enter'&&document.activeElement.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();command('start');return}
+ if(view==='paths'&&!e.repeat){
+  if(/^Digit[1-4]$/.test(k)){selectSchool(Number(k.slice(-1))-1);$("enter").focus({preventScroll:true});return}
+  if(k==="Enter"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();command("begin");return}
+ }
  if(view==='choose'&&/^Digit[123]$/.test(k)&&!e.repeat){if(g.choose(g.options[Number(k.slice(-1))-1]))show('play');return}
  if(view==='soul'&&k==='KeyC'&&!e.repeat){back();return}
  if(view==='pause'&&k==='KeyP'&&!e.repeat){show('play');return}
@@ -312,8 +356,8 @@ function loop(now){
   }
  }else if(view==='play'){
   balance+=dt;
-  while(balance>=1/60&&g.mode==='play'){
-   g.step(1/60,input());balance-=1/60
+  while(balance>=STEP&&g.mode==='play'){
+   g.step(STEP,input());balance-=STEP
   }
   for(const s of g.sounds)snd(s);
   g.sounds.length=0;

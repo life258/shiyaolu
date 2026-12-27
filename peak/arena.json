@@ -1,0 +1,141 @@
+{
+  "schema": "generate2dmap.map_bundle.v2",
+  "id": "peak",
+  "name": "惊雷云巅",
+  "world": {
+    "width": 1280,
+    "height": 720,
+    "unit": "px"
+  },
+  "layers": [
+    {
+      "name": "惊雷云巅",
+      "kind": "image",
+      "image": "background.png"
+    },
+    {
+      "name": "战斗",
+      "kind": "objects"
+    }
+  ],
+  "collision": {
+    "actorRadius": 16,
+    "ySquash": 0.78,
+    "walkRegions": [
+      {
+        "polygon": [
+          [
+            421,
+            184
+          ],
+          [
+            847,
+            184
+          ],
+          [
+            1101,
+            249
+          ],
+          [
+            1186,
+            387
+          ],
+          [
+            997,
+            532
+          ],
+          [
+            793,
+            581
+          ],
+          [
+            487,
+            581
+          ],
+          [
+            261,
+            529
+          ],
+          [
+            87,
+            387
+          ],
+          [
+            176,
+            250
+          ]
+        ]
+      }
+    ]
+  },
+  "spawns": [
+    {
+      "id": "mortal",
+      "x": 640,
+      "y": 379
+    },
+    {
+      "id": "ne",
+      "x": 1007,
+      "y": 265
+    },
+    {
+      "id": "nw",
+      "x": 306,
+      "y": 265
+    },
+    {
+      "id": "se",
+      "x": 919,
+      "y": 485
+    },
+    {
+      "id": "sw",
+      "x": 352,
+      "y": 485
+    },
+    {
+      "id": "boss",
+      "x": 910,
+      "y": 335
+    }
+  ],
+  "interactions": [
+    {
+      "id": "check-mortal",
+      "x": 640,
+      "y": 379,
+      "reach": 10
+    },
+    {
+      "id": "check-ne",
+      "x": 1007,
+      "y": 265,
+      "reach": 10
+    },
+    {
+      "id": "check-nw",
+      "x": 306,
+      "y": 265,
+      "reach": 10
+    },
+    {
+      "id": "check-se",
+      "x": 919,
+      "y": 485,
+      "reach": 10
+    },
+    {
+      "id": "check-sw",
+      "x": 352,
+      "y": 485,
+      "reach": 10
+    },
+    {
+      "id": "check-boss",
+      "x": 910,
+      "y": 335,
+      "reach": 10
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schema": "generate2dmap.map_bundle.v2",
+  "id": "grove",
+  "name": "雨竹林",
+  "world": {
+    "width": 1280,
+    "height": 720,
+    "unit": "px"
+  },
+  "layers": [
+    {
+      "name": "雨竹林",
+      "kind": "image",
+      "image": "background.png"
+    },
+    {
+      "name": "战斗",
+      "kind": "objects"
+    }
+  ],
+  "collision": {
+    "actorRadius": 16,
+    "ySquash": 0.78,
+    "walkRegions": [
+      {
+        "polygon": [
+          [
+            212,
+            194
+          ],
+          [
+            1047,
+            194
+          ],
+          [
+            1110,
+            282
+          ],
+          [
+            1110,
+            489
+          ],
+          [
+            902,
+            608
+          ],
+          [
+            295,
+            608
+          ],
+          [
+            151,
+            479
+          ],
+          [
+            151,
+            290
+          ]
+        ]
+      }
+    ]
+  },
+  "spawns": [
+    {
+      "id": "mortal",
+      "x": 640,
+      "y": 379
+    },
+    {
+      "id": "ne",
+      "x": 978,
+      "y": 239
+    },
+    {
+      "id": "nw",
+      "x": 285,
+      "y": 239
+    },
+    {
+      "id": "se",
+      "x": 918,
+      "y": 528
+    },
+    {
+      "id": "sw",
+      "x": 335,
+      "y": 528
+    },
+    {
+      "id": "boss",
+      "x": 910,
+      "y": 335
+    }
+  ],
+  "interactions": [
+    {
+      "id": "check-mortal",
+      "x": 640,
+      "y": 379,
+      "reach": 10
+    },
+    {
+      "id": "check-ne",
+      "x": 978,
+      "y": 239,
+      "reach": 10
+    },
+    {
+      "id": "check-nw",
+      "x": 285,
+      "y": 239,
+      "reach": 10
+    },
+    {
+      "id": "check-se",
+      "x": 918,
+      "y": 528,
+      "reach": 10
+    },
+    {
+      "id": "check-sw",
+      "x": 335,
+      "y": 528,
+      "reach": 10
+    },
+    {
+      "id": "check-boss",
+      "x": 910,
+      "y": 335,
+      "reach": 10
+    }
+  ]
+}
