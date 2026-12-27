@@ -1,0 +1,133 @@
+{
+  "schema": "generate2dmap.map_bundle.v2",
+  "id": "yuntai",
+  "name": "青崖台",
+  "world": {
+    "width": 1280,
+    "height": 720,
+    "unit": "px"
+  },
+  "layers": [
+    {
+      "name": "青崖台",
+      "kind": "image",
+      "image": "background.png"
+    },
+    {
+      "name": "战斗",
+      "kind": "objects"
+    }
+  ],
+  "collision": {
+    "actorRadius": 16,
+    "ySquash": 0.78,
+    "walkRegions": [
+      {
+        "polygon": [
+          [
+            84,
+            116
+          ],
+          [
+            1180,
+            116
+          ],
+          [
+            1198,
+            180
+          ],
+          [
+            1223,
+            515
+          ],
+          [
+            1064,
+            639
+          ],
+          [
+            209,
+            639
+          ],
+          [
+            60,
+            523
+          ],
+          [
+            60,
+            213
+          ]
+        ]
+      }
+    ]
+  },
+  "spawns": [
+    {
+      "id": "mortal",
+      "x": 640,
+      "y": 379
+    },
+    {
+      "id": "ne",
+      "x": 1100,
+      "y": 177
+    },
+    {
+      "id": "nw",
+      "x": 155,
+      "y": 177
+    },
+    {
+      "id": "se",
+      "x": 1030,
+      "y": 580
+    },
+    {
+      "id": "sw",
+      "x": 250,
+      "y": 580
+    },
+    {
+      "id": "dragon",
+      "x": 910,
+      "y": 335
+    }
+  ],
+  "interactions": [
+    {
+      "x": 640,
+      "id": "check-mortal",
+      "y": 379,
+      "reach": 10
+    },
+    {
+      "x": 1100,
+      "id": "check-ne",
+      "y": 177,
+      "reach": 10
+    },
+    {
+      "x": 155,
+      "id": "check-nw",
+      "y": 177,
+      "reach": 10
+    },
+    {
+      "x": 1030,
+      "id": "check-se",
+      "y": 580,
+      "reach": 10
+    },
+    {
+      "x": 250,
+      "id": "check-sw",
+      "y": 580,
+      "reach": 10
+    },
+    {
+      "x": 910,
+      "id": "check-dragon",
+      "y": 335,
+      "reach": 10
+    }
+  ]
+}
